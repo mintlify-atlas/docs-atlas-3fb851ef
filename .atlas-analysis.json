@@ -1,0 +1,63 @@
+{
+  "projectType": "general",
+  "projectName": "ChroMapper Plugin Template",
+  "projectDescription": "A dotnet new template for bootstrapping ChroMapper plugins with HarmonyLib patching, Unity references, and automatic deployment to the ChroMapper Plugins directory.",
+  "theme": "luma",
+  "primaryColor": "#5C6BC0",
+  "lightColor": "#E8EAF6",
+  "darkColor": "#1A237E",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "prerequisites",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/project-structure",
+              "guides/harmony-patching",
+              "guides/unity-integration",
+              "guides/build-and-deploy"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/template-parameters",
+              "reference/chromapper-api",
+              "reference/configuration",
+              "reference/troubleshooting"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "dotnet new template for instant ChroMapper plugin scaffolding",
+    "Pre-configured HarmonyLib integration for runtime patching",
+    "Automatic post-build copy to ChroMapper Plugins directory",
+    "Krafs.Publicizer for accessing internal ChroMapper APIs",
+    "Unity engine references pre-wired via ChroMapperDir environment variable",
+    "Customizable Author parameter replaces placeholder in plugin identity",
+    "Targets .NET Framework 4.8 matching ChroMapper runtime"
+  ],
+  "publicApiSurface": [
+    "[Plugin(Name)] class attribute — marks a class as a ChroMapper plugin entry point",
+    "[Init] method attribute — marks the initialization method called on plugin load",
+    "Plugin.Author constant — author name embedded in plugin identity string",
+    "Plugin.Name constant — plugin display name used in the plugin attribute",
+    "Plugin.ID constant — unique reverse-domain plugin identifier (com.Author.Name)",
+    "new Harmony(ID).PatchAll(...) — applies all HarmonyLib patches in the assembly",
+    "dotnet new chromapperplugin --Author <name> — template instantiation command",
+    "ChroMapperDir environment variable — path to ChroMapper installation directory"
+  ]
+}

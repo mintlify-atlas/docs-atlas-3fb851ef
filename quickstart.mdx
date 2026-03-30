@@ -1,80 +1,184 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Install the template, scaffold a plugin project, build it, and verify it loads in ChroMapper — all in under five minutes."
 ---
 
-## Get started in three steps
+This guide walks you through every step from a fresh clone of the repository to a running ChroMapper plugin.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+  The build system reads the `ChroMapperDir` environment variable to locate ChroMapper's assemblies and to copy your DLL after a successful build. Make sure it is set before you open your IDE or run any build commands. See [Prerequisites](/prerequisites#the-chromapperdir-environment-variable) for setup instructions.
+</Note>
 
-### Step 1: Set up your local environment
+<Steps>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Step title="Set the ChroMapperDir environment variable">
 
-### Step 2: Deploy your changes
+If you have not done this yet, set `ChroMapperDir` to the full path of your ChroMapper installation directory — the folder that contains `ChroMapper_Data\Managed\`.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+```powershell
+# Current session only
+$env:ChroMapperDir = "C:\Program Files\ChroMapper"
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+For a permanent setting, see [Prerequisites](/prerequisites#setting-the-variable-on-windows).
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+</Step>
 
-### Step 3: Go live
+<Step title="Install the template">
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+Clone the repository, then run `dotnet new install` from the repository root to register the template with your local .NET CLI:
+
+```bash
+dotnet new install ./ChroMapperPluginTemplate
+```
+
+You should see output confirming the template was installed:
+
+```
+Success: Vainstains.ChroMapperPluginTemplate::1.0.0 installed the following templates:
+Template Name          Short Name          Language  Tags
+---------------------  ------------------  --------  ------------------
+ChroMapper C# Plugin   chromapperplugin    [C#]      ChroMapper/Plugin/C#
+```
+
+</Step>
+
+<Step title="Create a new plugin project">
+
+Run `dotnet new chromapperplugin` with the `-o` flag to set the output directory and `--Author` to stamp your name into the generated code:
+
+```bash
+dotnet new chromapperplugin -o MyPlugin --Author YourName
+```
+
+This creates a `MyPlugin\` directory containing a ready-to-build C# project.
+
+<Tip>
+  The `--Author` parameter replaces the `YourName` placeholder in the generated `Plugin.cs` and the computed plugin ID. Use a short identifier with no spaces — for example, your GitHub username.
+</Tip>
+
+</Step>
+
+<Step title="Open the project in your IDE">
+
+Open the generated `.csproj` file in Visual Studio or Rider:
+
+```bash
+# Visual Studio — open the solution or project file directly
+start MyPlugin\MyPlugin.csproj
+
+# Rider
+rider MyPlugin\MyPlugin.csproj
+```
+
+Once loaded, your IDE resolves all ChroMapper and Unity references from `$(ChroMapperDir)\ChroMapper_Data\Managed\`. If any references show as unresolved, double-check that `ChroMapperDir` is set and that your IDE was launched after the variable was set.
+
+</Step>
+
+<Step title="Review the generated entry point">
+
+Your project contains a single source file, `Plugin.cs`, with this content (with `YourName` replaced by whatever you passed to `--Author`):
+
+```csharp Plugin.cs
+using System.Reflection;
+using UnityEngine;
+using HarmonyLib;
+
+namespace ChroMapperPluginTemplate;
+
+[Plugin(Name)]
+public class Plugin
+{
+    public const string Author = "YourName";
+    public const string Name = "ChroMapperPluginTemplate";
+    public const string ID = $"com.{Author}.{Name}";
+
+    [Init]
+    private void Init()
+    {
+        new Harmony(ID)
+            .PatchAll(Assembly.GetExecutingAssembly());
+        
+        Debug.Log($"Hello from {Name}!");
+    }
+}
+```
+
+Key points:
+
+- **`[Plugin(Name)]`** registers the class with ChroMapper's plugin loader.
+- **`[Init]`** marks the method ChroMapper calls when it initialises your plugin.
+- **`Harmony.PatchAll`** scans your assembly and applies every `[HarmonyPatch]` class you add.
+
+</Step>
+
+<Step title="Build the project">
+
+Build using your IDE's build command, or from the command line:
+
+<CodeGroup>
+
+```bash dotnet CLI
+dotnet build
+```
+
+```powershell MSBuild
+msbuild MyPlugin.csproj /p:Configuration=Release
+```
+
+</CodeGroup>
+
+After a successful build, MSBuild runs a post-build step that copies your DLL directly into ChroMapper's `Plugins` directory:
+
+```xml
+<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="xcopy /Y /F &quot;$(ProjectDir)bin\$(Configuration)\$(TargetName).dll&quot; &quot;$(ChroMapperDir)\Plugins\&quot;" />
+</Target>
+```
+
+You do not need to copy the file manually. Check your ChroMapper `Plugins\` folder — your DLL should be there.
+
+</Step>
+
+<Step title="Launch ChroMapper and verify">
+
+Start ChroMapper normally. It scans the `Plugins\` directory at startup and initialises any plugins it finds.
+
+To confirm your plugin loaded, check ChroMapper's Unity log file. Look for the line printed by `Plugin.cs`:
+
+```
+Hello from ChroMapperPluginTemplate!
+```
+
+The log file is typically located at:
+
+```
+%APPDATA%\..\LocalLow\BinaryElement\ChroMapper\Player.log
+```
+
+<Tip>
+  On a Debug build, the `.pdb` file is also copied to the `Plugins\` directory alongside the DLL, giving you symbol information if you attach a debugger.
+</Tip>
+
+</Step>
+
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Your plugin is running. From here you can start extending ChroMapper:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Harmony patching" icon="code-branch" href="/guides/harmony-patching">
+    Intercept and modify ChroMapper methods at runtime
+  </Card>
+  <Card title="Unity integration" icon="cube" href="/guides/unity-integration">
+    Work with GameObjects, UI, and the Unity event system
+  </Card>
+  <Card title="Project structure" icon="folder-open" href="/guides/project-structure">
+    Understand the generated files and how they fit together
+  </Card>
+  <Card title="Build and deploy" icon="arrow-up-to-line" href="/guides/build-and-deploy">
+    Configure Debug vs Release builds and the auto-deploy step
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

@@ -1,97 +1,57 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "ChroMapper Plugin Template"
+description: "A dotnet new template for building ChroMapper plugins with HarmonyLib, Unity references, and automatic deployment — zero boilerplate required."
 ---
 
-## Setting up
+The ChroMapper Plugin Template gets you from zero to a working ChroMapper plugin in minutes. It scaffolds a complete C# project pre-wired with HarmonyLib patching, all the necessary Unity engine references, and a post-build step that automatically copies your plugin DLL into ChroMapper's `Plugins` directory.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Prerequisites" icon="list-check" href="/prerequisites">
+    What you need before getting started: .NET SDK, ChroMapper, and environment setup
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Install the template and create your first plugin in under five minutes
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Harmony Patching" icon="code-branch" href="/guides/harmony-patching">
+    Learn how to patch ChroMapper methods at runtime using HarmonyLib
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Reference" icon="book" href="/reference/template-parameters">
+    Template parameters, ChroMapper API attributes, and configuration options
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What's included
 
-Everything you need to create world-class documentation.
+The template provides everything you need to start building immediately:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Plugin entry point" icon="plug">
+    A ready-to-use `Plugin.cs` with `[Plugin]` and `[Init]` attributes correctly configured
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="HarmonyLib patching" icon="wrench">
+    HarmonyLib pre-referenced so you can start writing `[HarmonyPatch]` classes right away
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Unity references" icon="cube">
+    All common Unity engine modules referenced via `ChroMapperDir` — no manual DLL hunting
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Auto-deploy on build" icon="arrow-up-to-line">
+    Post-build step copies your DLL directly into ChroMapper's `Plugins` folder
   </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## How it works
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Set ChroMapperDir">
+    Point the `ChroMapperDir` environment variable at your ChroMapper installation directory
+  </Step>
+  <Step title="Install the template">
+    Run `dotnet new install` to register the template with the .NET CLI
+  </Step>
+  <Step title="Scaffold your plugin">
+    Run `dotnet new chromapperplugin` with your author name to create a new project
+  </Step>
+  <Step title="Build and play">
+    Build the project — your plugin DLL is automatically copied to ChroMapper and ready to load
+  </Step>
+</Steps>
